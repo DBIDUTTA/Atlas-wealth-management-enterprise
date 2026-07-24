@@ -1,0 +1,10 @@
+const express = require('express');
+const router = express.Router();
+const controller = require('../controllers/payment.controller');
+const { protect } = require('../middleware/auth');
+const { enforceTenant } = require('../middleware/tenant');
+const { isAdvisorOrAbove } = require('../middleware/rbac');
+router.use(protect, enforceTenant, isAdvisorOrAbove);
+router.post('/orders', controller.createOrder);
+router.post('/verify', controller.verify);
+module.exports = router;

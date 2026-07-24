@@ -1,0 +1,10 @@
+import { useEffect, useState } from 'react';
+import api from '../api/client';
+export default function BrokerView() {
+  const [clients, setClients] = useState([]); const [connections, setConnections] = useState([]); const [clientId, setClientId] = useState(''); const [message, setMessage] = useState('');
+  const load = () => api.get('/brokers/connections').then(r => setConnections(r.data || [])).catch(e => setMessage(e.message));
+  useEffect(() => { api.get('/clients?limit=100').then(r => setClients(r.data || [])); load(); }, []);
+  const connectPaper = async () => { try { await api.post('/brokers/connections', { clientId, mode: 'paper' }); setMessage('Paper broker consent recorded. New approved orders for this client receive a PAPER broker order ID and simulated fill.'); load(); } catch (e) { setMessage(e.message); } };
+  const reconcile = async id => { try { const r = await api.post(`/brokers/connections/${id}/reconcile`); setMessage(`Reconciliation checked ${r.data.ordersChecked} broker orders; discrepancies: ${r.data.discrepancies.length}.`); } catch (e) { setMessage(e.message); } };
+  return <section className="glass-panel" style={{ padding: 20, maxWidth: 800 }}><h2>Broker & demat connections</h2><p style={{ color: '#fbbf24' }}>Paper mode is enabled by default. It never places a real Upstox/exchange order.</p><label>Client<select value={clientId} onChange={e => setClientId(e.target.value)}><option value="">Select client</option>{clients.map(c => <option key={c._id} value={c._id}>{c.firstName} {c.lastName}</option>)}</select></label><button className="btn-primary" disabled={!clientId} onClick={connectPaper}>Grant paper-trading consent</button>{message && <p>{message}</p>}<h3 style={{ marginTop: 20 }}>Connections</h3>{connections.map(c => <div key={c._id} style={{ padding: 12, borderBottom: '1px solid var(--border-color)' }}><b>{c.broker}</b> · {c.mode} · {c.status}<button className="btn-secondary" style={{ marginLeft: 12 }} onClick={() => reconcile(c._id)}>Reconcile</button></div>)}</section>;
+}

@@ -1,0 +1,8 @@
+import { useEffect, useState } from 'react';
+import api from '../api/client';
+export default function AICopilotView() {
+  const [portfolios, setPortfolios] = useState([]); const [portfolioId, setPortfolioId] = useState(''); const [question, setQuestion] = useState(''); const [messages, setMessages] = useState([]); const [busy, setBusy] = useState(false);
+  useEffect(() => { api.get('/portfolios?limit=100').then(r => { setPortfolios(r.data || []); setPortfolioId(r.data?.[0]?._id || ''); }); }, []);
+  const ask = async e => { e.preventDefault(); if (!question || !portfolioId) return; const text = question; setMessages(m => [...m, { type: 'you', text }]); setQuestion(''); setBusy(true); try { const r = await api.post('/ai/ask', { portfolioId, question: text }); setMessages(m => [...m, { type: r.data.source, text: r.data.answer }]); } catch (err) { setMessages(m => [...m, { type: 'error', text: err.message }]); } finally { setBusy(false); } };
+  return <section className="glass-panel" style={{ padding: 20 }}><h2>AI Wealth Copilot</h2><p style={{ color: '#94a3b8' }}>Uses Grok only when configured; otherwise the local rule-based copilot remains available.</p><select value={portfolioId} onChange={e => setPortfolioId(e.target.value)}>{portfolios.map(p => <option key={p._id} value={p._id}>{p.name}</option>)}</select><div style={{ minHeight: 260, margin: '16px 0' }}>{messages.map((m, i) => <p key={i}><b>{m.type === 'you' ? 'You' : 'Copilot'}:</b> {m.text}</p>)}</div><form onSubmit={ask}><input value={question} onChange={e => setQuestion(e.target.value)} placeholder="Ask about this portfolio" /><button className="btn-primary" disabled={busy}>{busy ? 'Thinking…' : 'Ask'}</button></form></section>;
+}

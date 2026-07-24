@@ -1,0 +1,47 @@
+# Atlas Wealth Platform — project requirements
+#
+# This is a Node.js application (not Python).
+# Application dependencies are managed with npm:
+#   backend/package.json
+#   frontend/package.json
+#
+# Install app dependencies:
+#   cd backend  && npm install
+#   cd frontend && npm install
+
+# --- Runtime ---
+node>=18.0.0
+npm>=9.0.0
+
+# --- Local services (required) ---
+mongodb>=7.0          # default: localhost:27017, database atlas_wealth
+redis>=7.0            # default: localhost:6379
+
+# --- Backend environment (backend/.env) ---
+# Required:
+#   JWT_SECRET
+#   JWT_REFRESH_SECRET
+#   MONGO_URI=mongodb://127.0.0.1:27017/atlas_wealth
+#   REDIS_HOST=localhost
+#   REDIS_PORT=6379
+#
+# Optional integrations:
+#   GROK_API_KEY              # AI Copilot (x.ai); blank = local rule-based fallback
+#   GROK_MODEL=grok-3-mini
+#   RAZORPAY_KEY_ID           # use rzp_test_... for test mode
+#   RAZORPAY_KEY_SECRET
+#   RAZORPAY_WEBHOOK_SECRET
+#   UPSTOX_CLIENT_ID          # broker OAuth; paper mode works without these
+#   UPSTOX_CLIENT_SECRET
+#   UPSTOX_REDIRECT_URI=http://localhost:5000/api/v1/brokers/upstox/callback
+#   UPSTOX_WEBHOOK_SECRET
+#   BROKER_TOKEN_ENCRYPTION_KEY   # 64 hex chars; required for Upstox OAuth token storage
+#   ALLOW_LIVE_BROKER_ORDERS=false  # keep false for local testing
+
+# --- Frontend environment (optional) ---
+#   VITE_API_URL=http://localhost:5000/api/v1
+#   VITE_SOCKET_URL=http://localhost:5000
+
+# --- Start commands ---
+#   cd backend  && npm run dev    # http://localhost:5000
+#   cd frontend && npm run dev    # http://localhost:5173

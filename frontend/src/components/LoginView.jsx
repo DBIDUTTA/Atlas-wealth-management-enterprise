@@ -1,0 +1,8 @@
+import { useState } from 'react';
+import api from '../api/client';
+
+export default function LoginView({ onLogin }) {
+  const [email, setEmail] = useState(''); const [password, setPassword] = useState(''); const [error, setError] = useState(''); const [loading, setLoading] = useState(false);
+  const submit = async (event) => { event.preventDefault(); setLoading(true); setError(''); try { const response = await api.post('/auth/login', { email, password }); const { accessToken, refreshToken } = response.data.tokens; localStorage.setItem('token', accessToken); localStorage.setItem('refreshToken', refreshToken); localStorage.setItem('orgId', response.data.user.organizationId); localStorage.setItem('user', JSON.stringify(response.data.user)); onLogin(response.data.user); } catch (err) { setError(err.message || 'Unable to sign in'); } finally { setLoading(false); } };
+  return <main style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', background: '#07090e' }}><form onSubmit={submit} className="glass-panel" style={{ width: 360, padding: 28 }}><h1>Atlas Wealth</h1><p style={{ color: '#94a3b8' }}>Sign in with an organization admin, advisor, or client account.</p><label>Email<input required type="email" value={email} onChange={e => setEmail(e.target.value)} /></label><label>Password<input required type="password" value={password} onChange={e => setPassword(e.target.value)} /></label>{error && <p style={{ color: '#f87171' }}>{error}</p>}<button className="btn-primary" disabled={loading} style={{ width: '100%', justifyContent: 'center' }}>{loading ? 'Signing in…' : 'Sign in'}</button></form></main>;
+}

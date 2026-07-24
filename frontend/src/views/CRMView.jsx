@@ -1,0 +1,9 @@
+import { useEffect, useState } from 'react';
+import api from '../api/client';
+const money = n => `₹${Number(n || 0).toLocaleString('en-IN')}`;
+export default function CRMView() {
+  const [clients, setClients] = useState([]); const [selected, setSelected] = useState(null); const [search, setSearch] = useState(''); const [error, setError] = useState('');
+  const load = (query = '') => api.get(`/clients?limit=100&search=${encodeURIComponent(query)}`).then(r => { setClients(r.data || []); setSelected(current => current || r.data?.[0] || null); }).catch(e => setError(e.message));
+  useEffect(() => { load(); }, []);
+  return <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.2fr', gap: 20 }}><section className="glass-panel" style={{ padding: 20 }}><h2>Clients</h2><input placeholder="Search client" value={search} onChange={e => { setSearch(e.target.value); load(e.target.value); }} />{error && <p style={{ color: '#f87171' }}>{error}</p>}{clients.map(c => <button key={c._id} onClick={() => setSelected(c)} style={{ width: '100%', textAlign: 'left', padding: 12, background: selected?._id === c._id ? '#1e3a5f' : 'transparent', color: 'white', border: 0 }}><b>{c.firstName} {c.lastName}</b><br/><small>{c.clientId} · {c.kycStatus} · {money(c.totalPortfolioValue)}</small></button>)}</section><section className="glass-panel" style={{ padding: 20 }}>{selected ? <><h2>{selected.firstName} {selected.lastName}</h2><p>{selected.clientId}</p><p>Email: {selected.email}</p><p>Phone: {selected.phone}</p><p>KYC: {selected.kycStatus} · AML: {selected.amlStatus}</p><p>Net worth: {money(selected.netWorth)}</p><p>Risk appetite: {selected.riskAppetite}</p><p>Advisor: {selected.advisorId?.firstName || '—'} {selected.advisorId?.lastName || ''}</p></> : <p>Select a client.</p>}</section></div>;
+}
